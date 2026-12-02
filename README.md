@@ -28,7 +28,7 @@ A full-stack website for a Kenyan wildlife safari company. Visitors explore four
 
 **For the owner (`/admin.html`)**
 
-- Secure login (bcrypt password hashing, JWT in an httpOnly cookie)
+- Secure login (bcrypt password hashing, JWT in an httpOnly cookie, no default secrets: startup fails safe in production)
 - Dashboard with total bookings, pending bookings, unpaid bookings, revenue and active tours
 - Booking management: move bookings between pending, confirmed, completed and cancelled
 - Payment recording: log an M-Pesa, card or bank payment reference once the money arrives. The booking is marked paid and a pending booking becomes confirmed
@@ -151,7 +151,7 @@ Seven tables: `admins`, `parks`, `animals`, `park_animals` (links parks to anima
 ## Deploying
 
 1. Set `NODE_ENV=production`. This turns on secure cookies and proxy trust
-2. Set a long random `JWT_SECRET` and a strong `ADMIN_PASSWORD`
+2. Set a long random `JWT_SECRET` (at least 32 characters) and a strong `ADMIN_PASSWORD` (at least 12 characters). With `NODE_ENV=production` the server will not start, and `npm run seed` will not create the admin, if either is missing, too short, or still the placeholder from `.env.example`. Outside production, a missing or placeholder value is replaced by a random one (the seed script prints a generated admin password once), so there is never a default secret or password to guess
 3. Run `npm install`, then `npm run seed` once, then `npm start`
 4. Serve the site over HTTPS. The `data/` folder must be on persistent storage, because that is where the SQLite file lives
 
@@ -182,3 +182,11 @@ Planned next steps:
 ## Author
 
 Built by Allan ([@Allankw-dev](https://github.com/Allankw-dev)) as a university project.
+
+## Tests
+
+```bash
+npm test
+```
+
+The tests check that production refuses missing, short or placeholder secrets, that no fixed fallback secret or admin password is used anywhere, and that the `.env.example` placeholders can never become real credentials. They need no database.

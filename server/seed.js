@@ -1,5 +1,6 @@
 require('dotenv').config();
 const bcrypt = require('bcryptjs');
+const { resolveAdminPassword } = require('./config');
 const db = require('./db');
 
 const parks = [
@@ -70,8 +71,9 @@ db.transaction(() => {
   }
   if (!db.prepare('SELECT 1 FROM admins').get()) {
     const email = (process.env.ADMIN_EMAIL || 'admin@savanna.test').toLowerCase();
-    const password = process.env.ADMIN_PASSWORD || 'Admin123!';
+    const { password, generated } = resolveAdminPassword(process.env); // throws in production if missing/weak
     db.prepare("INSERT INTO admins (name,email,password_hash) VALUES ('Admin',?,?)").run(email, bcrypt.hashSync(password, 10));
-    console.log('Created admin account: ' + email + ' (change the password in .env before deploying)');
+    console.log('Created admin account: ' + email);
+    if (generated) console.log('Generated admin password (shown only now, store it safely): ' + password);
   }
 })();

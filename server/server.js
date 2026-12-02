@@ -9,8 +9,8 @@ const db = require('./db');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
-const SECRET = process.env.JWT_SECRET || 'dev-secret-change-me';
-if (!process.env.JWT_SECRET) console.warn('Warning: JWT_SECRET is not set, using an insecure development secret.');
+const { resolveJwtSecret } = require('./config');
+const SECRET = resolveJwtSecret(process.env); // throws in production if missing/weak; never a fixed default
 if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 app.use(express.json());
